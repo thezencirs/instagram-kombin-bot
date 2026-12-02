@@ -30,6 +30,11 @@ from autonomous_creation_factory import (
     mark_creation_and_model_used,
     synthesize_autonomous_winter_creation,
 )
+from desktop_guzel_feeder import (
+    mark_desktop_guzel_source_consumed,
+    select_next_desktop_guzel_viral_outfit,
+)
+from guzelai_brand_enforcer import enforce_guzelai_single_brand
 from instagram_safe_publisher import upload_via_single_trusted_chrome_cdp
 from main import build_caption, build_links_comment
 from outfit_generator import OUTFIT_ARCHETYPES
@@ -53,6 +58,11 @@ def _has_verified_vertical_assets(arch: Dict[str, Any]) -> bool:
 
 
 def pick_or_synthesize_next_outfit(preferred_segment: Optional[str] = None) -> Dict[str, Any]:
+    # 0. Birincil Besleme Kaynağı: C:\Users\zenci\Desktop\guzel klasöründeki viral kombin panoları!
+    dg_outfit = select_next_desktop_guzel_viral_outfit()
+    if dg_outfit:
+        return enforce_guzelai_single_brand(dg_outfit)
+
     ledger = load_zero_repeat_ledger()
     tg_hist_path = BASE_DIR / "output" / "telegram_sent_history.json"
     tg_sent_ids = set(ledger.get("telegram_dispatched_ids", []))
@@ -108,6 +118,7 @@ def run_single_multi_agent_flow_hybrid_cycle(
     os.environ["DISABLE_GOOGLE_FLOW"] = "1"
 
     outfit = build_outfit_from_arch_id(arch_id) if arch_id else pick_or_synthesize_next_outfit(preferred_segment=preferred_segment)
+    enforce_guzelai_single_brand(outfit)
     outfit.pop("flow_walk_video", None)
     outfit["walk_engine"] = "remotion_2k_vertical_9x16_gimbal"
 
@@ -162,6 +173,12 @@ def run_single_multi_agent_flow_hybrid_cycle(
         (outfit.get("model_frames") or [""])[0],
         telegram_sent=True,
     )
+    if outfit.get("desktop_source_hash"):
+        mark_desktop_guzel_source_consumed(
+            outfit.get("desktop_source_file", ""),
+            outfit.get("desktop_source_hash", ""),
+            active_id,
+        )
 
     cycle_report = {
         "timestamp": datetime.datetime.now().isoformat(),
