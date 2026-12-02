@@ -534,6 +534,11 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
         enforce_guzelai_official_model_lock(outfit)
     except Exception as gm_err:
         print(f"[GuzelAI.com Resmi Manken Kilidi Uyarısı] {gm_err}")
+    try:
+        from guzelai_brand_enforcer import enforce_guzelai_single_brand
+        enforce_guzelai_single_brand(outfit)
+    except Exception as br_err:
+        print(f"[Guzelai Tek-Marka Kilidi Uyarısı] {br_err}")
     bg_base = create_watermark_background(watermark)
 
     # 6 Kıyafet Parçasının 2K (1440x2560) Çakışmasız Graph Motion Yerleşim ve Zamanlama Tablosu
@@ -673,11 +678,12 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
             py_t = cy0 + S(18) + (S(280) - p_thumb.height) // 2
             pin_canvas.paste(p_thumb.convert("RGB"), (px_t, py_t), p_thumb)
             it_d = p_item["data"]
-            b_txt = str(it_d.get("brand") or "GUZELAI")[:16].upper()
-            n_txt = str(it_d.get("name") or "")[:22]
+            cat_short = str(it_d.get("category_label") or "")[:12].upper()
+            b_txt = f"GUZELAI • {cat_short}" if cat_short else "GUZELAI"
+            n_txt = str(it_d.get("name") or "").replace("Guzelai ", "")[:24]
             pr_txt = str(it_d.get("price") or "")
             sk_txt = str(it_d.get("sku") or "")
-            pin_draw.text((cx0 + S(16), cy0 + S(316)), f"#{idx_p + 1} {b_txt}", fill=(140, 28, 36), font=get_font(17, bold=True))
+            pin_draw.text((cx0 + S(16), cy0 + S(316)), f"#{idx_p + 1} {b_txt[:18]}", fill=(140, 28, 36), font=get_font(16, bold=True))
             pin_draw.text((cx0 + S(16), cy0 + S(346)), n_txt, fill=(40, 36, 42), font=get_font(15, bold=False))
             pin_draw.rounded_rectangle([cx0 + S(14), cy0 + S(384), cx1 - S(14), cy0 + S(454)], radius=S(14), fill=(20, 18, 24))
             pin_draw.text((cx0 + S(26), cy0 + S(394)), pr_txt, fill=(212, 175, 55), font=get_font(20, bold=True))
@@ -687,13 +693,13 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
         pin_draw.rounded_rectangle([S(28), S(1716), W - S(28), S(1892)], radius=S(24), fill=(20, 18, 24))
         pin_draw.text(
             (S(56), S(1748)),
-            f"★ %100 SENKRONİZE KOMBİN • RESMİ MANKEN: {model_badge_str.upper()}",
+            f"★ GUZELAI ÖZEL KOLEKSİYON • MANKEN: {model_badge_str.upper()}",
             fill=(212, 175, 55),
             font=get_font(20, bold=True),
         )
         pin_draw.text(
             (S(56), S(1796)),
-            "Tüm Parçaların Doğrulanmış Mağaza Linkleri: https://guzelai.com/#kombinler",
+            "Tüm Kombin Detayları ve Kodlar: https://guzelai.com/#kombinler",
             fill=(255, 255, 255),
             font=get_font(18, bold=False),
         )
@@ -740,7 +746,7 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
             cdraw = ImageDraw.Draw(card_bg)
             cdraw.rounded_rectangle((28, 28, cw - 28, ch - 28), radius=34, outline=(204, 173, 120, 215), width=3)
             cdraw.rounded_rectangle((56, 90, cw - 56, 185), radius=28, fill=(14, 14, 18, 255))
-            cdraw.text((cw // 2, 137), f"{p['data'].get('brand', 'MAĞAZA')} • DOĞRULANMIŞ ÜRÜN", fill=(255, 255, 255, 255), font=get_font(26, bold=True), anchor="mm")
+            cdraw.text((cw // 2, 137), "GUZELAI • ÖZEL KOLEKSİYON PARÇASI", fill=(255, 255, 255, 255), font=get_font(26, bold=True), anchor="mm")
             p_img = p["img"].copy()
             p_img.thumbnail((820, 1060), Image.Resampling.LANCZOS)
             card_bg.paste(p_img, ((cw - p_img.width) // 2, 240 + (1060 - p_img.height) // 2), p_img)
@@ -763,17 +769,14 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
     total_price_str = outfit.get("total_price_str", "2.490₺")
     it_map = outfit["items"]
 
-    def _short_brand(b: str, fallback_label: str) -> str:
-        b_clean = (b or "").strip().upper()
-        if b_clean in ("GENEL MARKALAR", "TRENDYOL", ""):
-            return fallback_label
-        return b_clean[:14]
+    from guzelai_brand_enforcer import short_slot_badge_tr
 
     walk_summary_line = (
-        f"{_short_brand(it_map['outerwear']['brand'], 'CEKET')} {it_map['outerwear']['price']} • "
-        f"{_short_brand(it_map['top']['brand'], 'TRİKO')} {it_map['top']['price']} • "
-        f"{_short_brand(it_map['bottom']['brand'], 'PALAZZO')} {it_map['bottom']['price']} • "
-        f"{_short_brand(it_map['shoes']['brand'], 'SNEAKER')} {it_map['shoes']['price']}"
+        f"GUZELAI • "
+        f"{short_slot_badge_tr('outerwear', it_map['outerwear'])} {it_map['outerwear']['price']} • "
+        f"{short_slot_badge_tr('top', it_map['top'])} {it_map['top']['price']} • "
+        f"{short_slot_badge_tr('bottom', it_map['bottom'])} {it_map['bottom']['price']} • "
+        f"{short_slot_badge_tr('shoes', it_map['shoes'])} {it_map['shoes']['price']}"
     )
 
     frames_dir = os.path.join(out_dir, "_frames")
@@ -879,15 +882,13 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
                     pulse_strength = max(0.0, 1.0 - max(0.0, dt - 0.65) / 0.55)
                     active_labels.append((idx + 1, lx, ly_anim, p["data"], p["key"], pulse_strength))
 
-            # 2) Ajan 33 LARA: Numaralı (#1..#6) Altın Rozetli & Varış Parlamalı Lüks Marka/Fiyat Etiketleri
+            # 2) Ajan 33 LARA: Numaralı (#1..#6) Altın Rozetli & Tek Marka ("GUZELAI") Fiyat Etiketleri
             for slot_no, lx, ly_anim, item_d, item_k, pulse_s in active_labels:
-                raw_b = (item_d.get("brand") or "").strip().upper()
-                if raw_b == "GENEL MARKALAR":
-                    raw_b = "DERİ CEKET" if item_k == "outerwear" else "BUTİK SEÇİM"
-                if len(raw_b) > 14:
-                    raw_b = raw_b[:13] + "."
+                slot_tag_short = short_slot_badge_tr(item_k, item_d)[:10]
+                raw_b = f"GUZELAI • {slot_tag_short}" if slot_tag_short else "GUZELAI"
                 price = item_d["price"]
-                b_txt_w = int(draw.textlength(raw_b, font=font_brand)) if raw_b else 0
+                pill_brand_font = _fit_font_to_width(draw, raw_b, font_brand, S(210), bold=True)
+                b_txt_w = int(draw.textlength(raw_b, font=pill_brand_font)) if raw_b else 0
                 pill_w = max(S(232), b_txt_w + S(58))
                 pill_h = S(74)
                 x0_p = lx - pill_w // 2
@@ -912,7 +913,7 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
                     width=S(2),
                 )
                 if raw_b:
-                    draw.text((lx, ly_anim - S(1)), raw_b, fill=(14, 14, 18, 255), font=font_brand, anchor="mm")
+                    draw.text((lx, ly_anim - S(1)), raw_b, fill=(14, 14, 18, 255), font=pill_brand_font, anchor="mm")
                     draw.text((lx, ly_anim + S(28)), price, fill=(172, 48, 24, 255), font=font_price, anchor="mm")
                 else:
                     draw.text((lx, ly_anim + S(13)), price, fill=(14, 14, 18, 255), font=font_brand, anchor="mm")
