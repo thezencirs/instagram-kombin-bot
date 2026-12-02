@@ -212,6 +212,11 @@ def build_verified_kombin_entry(
     threads_url: str = "https://www.threads.net/@guzelaicom",
 ) -> Dict[str, Any]:
     """Verifies all 6 outfit product links and builds a structured showcase entry for guzelai.com."""
+    try:
+        from guzelai_brand_enforcer import enforce_guzelai_single_brand
+        enforce_guzelai_single_brand(outfit)
+    except Exception:
+        pass
     items_dict = outfit.get("items") or outfit.get("verified_exact_items") or {}
     cutout_map = outfit.get("cutout_assets") or {}
     verified_items: List[Dict[str, Any]] = []
