@@ -36,6 +36,8 @@ from telegram_outfit_ingestor import poll_and_enqueue_telegram_outfits
 
 
 def build_caption(outfit: dict) -> str:
+    from guzelai_brand_enforcer import enforce_guzelai_single_brand
+    enforce_guzelai_single_brand(outfit)
     items = outfit["items"]
     total_str = outfit.get("total_price_str", "")
     hook_title = (
@@ -100,6 +102,8 @@ def build_caption(outfit: dict) -> str:
 
 
 def build_links_comment(outfit: dict) -> str:
+    from guzelai_brand_enforcer import enforce_guzelai_single_brand
+    enforce_guzelai_single_brand(outfit)
     items = outfit["items"]
     viral_hook = outfit.get(
         "viral_hook",
