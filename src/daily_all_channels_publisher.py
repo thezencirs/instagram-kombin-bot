@@ -158,7 +158,7 @@ def generate_and_deliver_daily_activity_report(
     report_payload = {
         "report_date": datetime.date.today().isoformat(),
         "generated_at": now_str,
-        "daily_cadence_policy": "Günde 1 Paylaşım (%100 Dikey 9:16 2K Fotoğraf & Video + Ultra-Hassas Instagram Koruması + Sıfır Flow)",
+        "daily_cadence_policy": "Sadece Sabah 09:00'da Günde 1 Viral İçerik (Desktop\\guzel Beslemeli • Tek Marka: Guzelai • Carbon/Neon Kota Dostu)",
         "active_creation": {
             "archetype_id": cycle_result.get("archetype_id"),
             "gender_segment": cycle_result.get("gender_segment"),
@@ -412,7 +412,7 @@ if __name__ == "__main__":
     parser.add_argument("--no-ig", action="store_true", help="Instagram adımını atla")
     parser.add_argument("--report-only", action="store_true", help="Sadece günlük kanal aktivite raporunu üret ve gönder")
     parser.add_argument("--daemon", action="store_true", help="Her gün hedef saatte 1 paylaşım yapan arka plan zamanlayıcısı")
-    parser.add_argument("--hour", type=int, default=19, help="Günlük paylaşım saati (0-23, varsayılan: 19)")
+    parser.add_argument("--hour", type=int, default=9, help="Günlük paylaşım saati (0-23, varsayılan: 9 - Sabah 09:00)")
     args = parser.parse_args()
 
     if args.daemon:
