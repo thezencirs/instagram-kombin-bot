@@ -49,6 +49,11 @@ ITEM_ORDER = [
 
 def build_pinterest_pin_data(outfit: Dict[str, Any], reel_url: str = "", threads_url: str = "") -> Dict[str, Any]:
     """Builds Pinterest Pin SEO title (<=100 chars), description (<=500 chars), and destination link."""
+    try:
+        from guzelai_brand_enforcer import enforce_guzelai_single_brand
+        enforce_guzelai_single_brand(outfit)
+    except Exception:
+        pass
     raw_title = (
         outfit.get("pinterest_title")
         or outfit.get("hook_title")
