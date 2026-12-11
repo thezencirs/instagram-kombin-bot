@@ -166,7 +166,8 @@
     "atelier_kadin_arnavutkoy_sahil_kis_v22",
     "atelier_kadin_cengelkoy_bogaz_kis_v22",
     "atelier_kadin_bebek_koru_chocolate_ivory_kis_v23",
-    "atelier_kadin_zorlu_crimson_noir_kis_v23"
+    "atelier_kadin_zorlu_crimson_noir_kis_v23",
+    "atelier_kadin_nisantasi_abdi_kis_v23"
   ],
   "retired_model_frames": [
     "assets/kadin_gala01_step1.jpg",
@@ -331,7 +332,8 @@
     "assets/atelier_kadin_arnavutkoy_sahil_kis_v22_step1.jpg",
     "assets/atelier_kadin_cengelkoy_bogaz_kis_v22_step1.jpg",
     "assets/atelier_kadin_bebek_koru_chocolate_ivory_kis_v23_step1.jpg",
-    "assets/atelier_kadin_zorlu_crimson_noir_kis_v23_step1.jpg"
+    "assets/atelier_kadin_zorlu_crimson_noir_kis_v23_step1.jpg",
+    "assets/atelier_kadin_nisantasi_abdi_kis_v23_step1.jpg"
   ],
   "telegram_dispatched_ids": [
     "halloween_party_couple_vampiric_noir",
@@ -498,8 +500,9 @@
     "atelier_kadin_arnavutkoy_sahil_kis_v22",
     "atelier_kadin_cengelkoy_bogaz_kis_v22",
     "atelier_kadin_bebek_koru_chocolate_ivory_kis_v23",
-    "atelier_kadin_zorlu_crimson_noir_kis_v23"
+    "atelier_kadin_zorlu_crimson_noir_kis_v23",
+    "atelier_kadin_nisantasi_abdi_kis_v23"
   ],
-  "last_telegram_dispatch_ts": 1796942133.0334902,
-  "updated_at": "2026-12-10T22:35:33.033520Z"
+  "last_telegram_dispatch_ts": 1796974441.1218395,
+  "updated_at": "2026-12-11T07:34:01.121874Z"
 }
