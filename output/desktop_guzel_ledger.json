@@ -1,0 +1,19 @@
+{
+  "consumed_hashes": [
+    "54ae6792d293745a"
+  ],
+  "consumed_dhashes": [],
+  "consumed_files": [],
+  "published_dates": [
+    "2026-12-02"
+  ],
+  "history": [
+    {
+      "date": "2026-12-02",
+      "file_name": "indir (16).jpg (retired_v1)",
+      "file_hash": "54ae6792d293745a",
+      "file_dhash": "",
+      "archetype_id": "guzelai_dg01_valentina_cikolata_deri_gold_kapsul"
+    }
+  ]
+}
