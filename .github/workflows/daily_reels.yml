@@ -118,13 +118,36 @@ jobs:
         run: |
           git config user.name "GuzelAI Daily 1-Post Bot"
           git config user.email "bot@guzelai.com"
+          mkdir -p /tmp/ledger_sync
           for f in \
             output/daily_single_post_lock.txt \
             output/zero_repeat_ledger.json \
             output/dynamic_creations_catalog.json \
             output/published_outfits_history.json; do
             if [ -e "$f" ]; then
-              git add -f "$f" || true
+              cp -f "$f" "/tmp/ledger_sync/$(basename "$f")"
             fi
           done
-          git diff --staged --quiet || (git commit -m "chore(daily-1-post): lock morning viral kombin & zero-repeat ledger [skip ci]" && (git pull --rebase origin main || true) && git push)
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -f -B main origin/main
+            mkdir -p output
+            for fn in \
+              daily_single_post_lock.txt \
+              zero_repeat_ledger.json \
+              dynamic_creations_catalog.json \
+              published_outfits_history.json; do
+              if [ -e "/tmp/ledger_sync/$fn" ]; then
+                cp -f "/tmp/ledger_sync/$fn" "output/$fn"
+                git add -f "output/$fn" || true
+              fi
+            done
+            if git diff --staged --quiet; then
+              break
+            fi
+            git commit -m "chore(daily-1-post): lock morning viral kombin & zero-repeat ledger [skip ci]"
+            if git push origin main; then
+              break
+            fi
+            sleep 2
+          done

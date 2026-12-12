@@ -669,13 +669,31 @@ def synthesize_autonomous_winter_creation(
         )
         img = cloud_fetch_ai_image(prompt, width=768, height=1344, seed=base_seed + s_idx * 17)
         if img is None:
-            # SADECE resmi guzelai.com mankeninin doğrulanmış lookbook karelerini kullan!
-            lb_frames = official_guzelai_model.get("lookbook_frames") or []
-            cand_lb = BASE_DIR / (lb_frames[min(s_idx - 1, len(lb_frames) - 1)] if lb_frames else "assets/guzelai_leyla_om01_step1.jpg")
-            if cand_lb.exists():
+            # 1) Aynı kombinin önceki adımı üretildiyse kıyafet bütünlüğü için onu baz al;
+            # 2) Yoksa segmente uygun resmi guzelai.com manken lookbook karesini kullan.
+            prefix_by_model = {
+                "valentina-cruz": "guzelai_valentina_ql01",
+                "guzelai-leyla-001": "guzelai_leyla_om01",
+                "mateo-silva": "guzelai_mateo_sp01",
+                "kenzo-takahashi": "guzelai_kenzo_om01",
+                "guzelai-ada-junior": "guzelai_ada_jr01",
+                "guzelai-atlas-junior": "guzelai_ada_jr01",
+            }
+            seg_pref = prefix_by_model.get(
+                official_guzelai_model.get("id", ""),
+                "guzelai_mateo_sp01" if seg == "erkek" else ("guzelai_ada_jr01" if "cocuk" in seg else "guzelai_leyla_om01"),
+            )
+            lb_frames = list(official_guzelai_model.get("lookbook_frames") or [])
+            candidates = (
+                ([model_frames[-1]] if model_frames else [])
+                + ([lb_frames[min(s_idx - 1, len(lb_frames) - 1)]] if lb_frames else [])
+                + [f"assets/{seg_pref}_step{s_idx}.jpg", f"assets/{seg_pref}_step1.jpg", "assets/guzelai_leyla_om01_step1.jpg"]
+            )
+            cand_lb = next((BASE_DIR / rel for rel in candidates if (BASE_DIR / rel).exists()), None)
+            if cand_lb is not None:
                 img = Image.open(cand_lb)
             else:
-                raise RuntimeError(f"Resmi guzelai.com manken karesi bulunamadı: {cand_lb}")
+                raise RuntimeError(f"Resmi guzelai.com manken karesi bulunamadı: {candidates}")
         from vertical_media_guard import fit_pil_to_vertical_9x16
         img_hd = fit_pil_to_vertical_9x16(img, target_w=1080, target_h=1920)
         img_hd.save(abs_frame, format="JPEG", quality=93)
@@ -777,8 +795,13 @@ def synthesize_autonomous_winter_creation(
         "guzelai_model_badge": official_guzelai_model["badge"],
         "guzelai_model_title": official_guzelai_model["title_tr"],
         "guzelai_face_prompt_en": official_guzelai_model["face_prompt_en"],
+        "preferred_music_id": "old_money_violin_orchestra_pov",
         "title": f"{chosen_bp['district']} Kış Tasarım Kreasyonu: {chosen_bp['palette_tr']} ({seg_badge_map.get(seg, '')} • Manken: {official_guzelai_model['badge']} • Tasarım: {designer_name}) ❄️✨",
+        "spoken_hook_text": f"{chosen_bp['district']} kış yürüyüşünde resmi guzelai.com mankeni {official_guzelai_model['name']} ile {chosen_bp['palette_tr']} uyumu!",
         "viral_hook": f"🛑 GuzelAI.com Resmi Mankeni {official_guzelai_model['name']} ({official_guzelai_model['badge']}) ve Moda Tasarım Atölyesi ({designer_name}) imzalı yepyeni kış kreasyonu! Mankenin üzerindeki 6 parçanın birebir mağaza linkleri aşağıda 👇",
+        "video_badge_collage": f"» MODA TASARIM ATÖLYESİ • {designer_name} «",
+        "video_badge_walk": f"» MANKEN: {official_guzelai_model['badge'].upper()} «",
+        "seo_note": f"📌 Not: Bu 2026-2027 Kış Kreasyonu Baş Moda Tasarımcımız {designer_name} tarafından sıfır-tekrar ilkesiyle tasarlanmış olup tüm ürün linkleri guzelai.com/go üzerinden mağazaya yönlenir:",
         "model_frames": model_frames,
         "cutout_assets": cutout_assets,
         "fallback_cutout_assets": dict(cutout_assets),
