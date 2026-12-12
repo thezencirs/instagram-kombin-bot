@@ -58,52 +58,14 @@ def _has_verified_vertical_assets(arch: Dict[str, Any]) -> bool:
 
 
 def pick_or_synthesize_next_outfit(preferred_segment: Optional[str] = None) -> Dict[str, Any]:
-    # 0. Birincil Besleme Kaynağı: C:\Users\zenci\Desktop\guzel klasöründeki viral kombin panoları!
-    dg_outfit = select_next_desktop_guzel_viral_outfit()
+    # YALNIZCA C:\Users\zenci\Desktop\guzel klasöründen doğal sırayla ve sıfır tekrarla üretim yapılır.
+    dg_outfit = select_next_desktop_guzel_viral_outfit(prepare_assets=True)
     if dg_outfit:
         return enforce_guzelai_single_brand(dg_outfit)
-
-    ledger = load_zero_repeat_ledger()
-    tg_hist_path = BASE_DIR / "output" / "telegram_sent_history.json"
-    tg_sent_ids = set(ledger.get("telegram_dispatched_ids", []))
-    if tg_hist_path.exists():
-        try:
-            tg_obj = json.loads(tg_hist_path.read_text(encoding="utf-8"))
-            tg_sent_ids.update(tg_obj.get("sent_archetypes", []))
-        except Exception:
-            pass
-
-    recent_models = []
-    if DAEMON_LOG_PATH.exists():
-        try:
-            d_hist = json.loads(DAEMON_LOG_PATH.read_text(encoding="utf-8"))
-            if isinstance(d_hist, list):
-                recent_models = [str(x.get("guzelai_model") or "") for x in d_hist[-3:]]
-        except Exception:
-            pass
-
-    # 1. Önce son kullanılan mankenden farklı olan, tüm 9:16 dikey fotoğrafları ve 6 dekupesi doğrulanmış özgün kombini seç
-    for avoid_recent in (True, False):
-        for arch in OUTFIT_ARCHETYPES:
-            if preferred_segment and arch.get("gender_segment") != preferred_segment:
-                continue
-            if arch["id"] not in tg_sent_ids and not is_creation_or_model_used(arch, ledger) and _has_verified_vertical_assets(arch):
-                badge = str(arch.get("guzelai_model_badge") or "")
-                if avoid_recent and badge and badge in recent_models[-1:]:
-                    continue
-                return build_outfit_from_arch_id(arch["id"])
-
-        for arch in OUTFIT_ARCHETYPES:
-            if arch["id"] not in tg_sent_ids and not is_creation_or_model_used(arch, ledger) and _has_verified_vertical_assets(arch):
-                badge = str(arch.get("guzelai_model_badge") or "")
-                if avoid_recent and badge and badge in recent_models[-1:]:
-                    continue
-                return build_outfit_from_arch_id(arch["id"])
-
-    seg = preferred_segment or SEGMENT_ROTATION[int(time.time() // 3600) % len(SEGMENT_ROTATION)]
-    new_arch = synthesize_autonomous_winter_creation(target_segment=seg, zero_ledger=ledger)
-    OUTFIT_ARCHETYPES.insert(0, new_arch)
-    return build_outfit_from_arch_id(new_arch["id"])
+    raise RuntimeError(
+        "Desktop\\guzel sıradaki kombin hazırlanamadı veya klasördeki tüm benzersiz kombinler tamamlandı. "
+        "Sıfır-tekrar ve kaynak sadakati kuralı gereği klasör dışı yedek kombinlere geçilmedi."
+    )
 
 
 def run_single_multi_agent_flow_hybrid_cycle(
@@ -158,31 +120,39 @@ def run_single_multi_agent_flow_hybrid_cycle(
     save_pinterest_outputs(outfit, out_dir=out_dir)
 
     tg_res = publish_to_telegram(outfit, out_dir=out_dir, video_override=mp4_path)
-    web_res = publish_to_guzelai_website(outfit, out_dir=out_dir)
-    pin_res = publish_to_pinterest_cdp(outfit, Path(out_dir) / "kombin_collage.png")
+    tg_status = tg_res.get("status") if isinstance(tg_res, dict) else ("published" if tg_res else "failed")
+    web_res = publish_to_guzelai_website(outfit, out_dir=out_dir) if tg_status == "published" else {"status": "skipped"}
+    if os.environ.get("ENABLE_PINTEREST_CDP", "0") == "1" and tg_status == "published":
+        pin_res = publish_to_pinterest_cdp(outfit, Path(out_dir) / "kombin_collage.png")
+    else:
+        pin_res = {"status": "skipped_telegram_only_policy"}
 
     ig_res: Dict[str, Any] = {"status": "skipped"}
-    if try_instagram:
+    if try_instagram and tg_status == "published":
         try:
             ig_res = upload_via_single_trusted_chrome_cdp(video_path=mp4_path, caption=caption)
         except Exception as ig_e:
             ig_res = {"status": "error", "reason": str(ig_e)}
 
-    mark_creation_and_model_used(
-        active_id,
-        (outfit.get("model_frames") or [""])[0],
-        telegram_sent=True,
-    )
-    if outfit.get("desktop_source_hash"):
-        mark_desktop_guzel_source_consumed(
-            outfit.get("desktop_source_file", ""),
-            outfit.get("desktop_source_hash", ""),
+    if tg_status == "published":
+        mark_creation_and_model_used(
             active_id,
+            (outfit.get("model_frames") or [""])[0],
+            telegram_sent=True,
         )
+        if outfit.get("desktop_source_hash"):
+            mark_desktop_guzel_source_consumed(
+                outfit.get("desktop_source_file", ""),
+                outfit.get("desktop_source_hash", ""),
+                active_id,
+                file_dhash=outfit.get("desktop_source_dhash", ""),
+            )
 
     cycle_report = {
         "timestamp": datetime.datetime.now().isoformat(),
         "archetype_id": active_id,
+        "desktop_source_file": outfit.get("desktop_source_file", ""),
+        "desktop_source_hash": outfit.get("desktop_source_hash", ""),
         "gender_segment": outfit.get("gender_segment"),
         "guzelai_model": outfit.get("guzelai_model_badge"),
         "video_engine": "remotion_2k_vertical_9x16_gimbal",

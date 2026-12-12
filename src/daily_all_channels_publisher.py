@@ -39,6 +39,11 @@ from autonomous_creation_factory import (
     load_zero_repeat_ledger,
 )
 from continuous_flow_kombin_daemon import run_single_multi_agent_flow_hybrid_cycle
+from desktop_guzel_feeder import (
+    get_next_unconsumed_desktop_guzel_record,
+    istanbul_today_iso,
+    load_desktop_guzel_ledger,
+)
 from outfit_generator import OUTFIT_ARCHETYPES
 
 
@@ -141,7 +146,7 @@ def get_system_and_stock_health() -> Dict[str, Any]:
 def generate_and_deliver_daily_activity_report(
     cycle_result: Dict[str, Any],
     multi_channel_summary: Dict[str, Any],
-    send_telegram_summary: bool = True,
+    send_telegram_summary: bool = False,
 ) -> Dict[str, Any]:
     """
     Hem kullanıcıya (Telegram @guzelaibot + Markdown rapor) hem de ajanın kendi öz-denetimine
@@ -276,6 +281,19 @@ def generate_and_deliver_daily_activity_report(
     return report_payload
 
 
+def _get_published_dates_set(daily_ledger: Dict[str, Any], dg_ledger: Dict[str, Any]) -> set[str]:
+    dates: set[str] = set()
+    for h in daily_ledger.get("history", []):
+        rep = h.get("report") or {}
+        tg_st = ((rep.get("channel_statuses") or {}).get("telegram_guzelaibot") or {}).get("status", "published")
+        if h.get("date") and tg_st == "published":
+            dates.add(str(h["date"]))
+    for d in dg_ledger.get("published_dates", []):
+        if d:
+            dates.add(str(d))
+    return dates
+
+
 def run_daily_all_channels_job(
     arch_id: Optional[str] = None,
     try_instagram: bool = False,
@@ -283,7 +301,7 @@ def run_daily_all_channels_job(
 ) -> Dict[str, Any]:
     try_instagram = False  # Kullanıcı talimatıyla @guzelaicom Instagram paylaşımı tamamen kapalıdır.
     _load_env_vars()
-    today_iso = datetime.date.today().isoformat()
+    today_iso = istanbul_today_iso()
 
     if report_only:
         last_cycle = {
@@ -329,28 +347,41 @@ def run_daily_all_channels_job(
                 mc_summary = prepare_all_social_channel_packages(outfit_data, out_dir=str(BASE_DIR / "output"))
         except Exception:
             pass
-        return generate_and_deliver_daily_activity_report(last_cycle, mc_summary, send_telegram_summary=True)
+        return generate_and_deliver_daily_activity_report(
+            last_cycle,
+            mc_summary,
+            send_telegram_summary=(os.environ.get("SEND_TELEGRAM_ACTIVITY_REPORT", "0") == "1"),
+        )
 
-    # Günde 1 paylaşım kilidi kontrolü
+    # Günde 1 paylaşım atomik kilidi (Europe/Istanbul takvim günü: hem yerel günlük defter hem Desktop\guzel defteri)
     daily_ledger: Dict[str, Any] = {"history": []}
     if DAILY_LEDGER_PATH.exists():
         try:
             daily_ledger = json.loads(DAILY_LEDGER_PATH.read_text(encoding="utf-8"))
         except Exception:
             daily_ledger = {"history": []}
+    dg_ledger = load_desktop_guzel_ledger(sync_remote=True)
 
-    published_dates = {str(h.get("date", "")) for h in daily_ledger.get("history", [])}
-    if today_iso in published_dates and not os.environ.get("FORCE_DAILY_PUBLISH"):
-        print(f"🛡️ [GÜNDE 1 PAYLAŞIM KİLİDİ] {today_iso} tarihinde tüm kanallarda günlük paylaşım zaten yapıldı.")
-        return run_daily_all_channels_job(report_only=True)
+    published_dates = _get_published_dates_set(daily_ledger, dg_ledger)
+    if today_iso in published_dates and os.environ.get("FORCE_DAILY_PUBLISH", "0") != "1":
+        _, q_stats = get_next_unconsumed_desktop_guzel_record(sync_remote=False)
+        print(
+            f"🛡️ [GÜNDE 1 PAYLAŞIM KİLİDİ] {today_iso} tarihinde günlük paylaşım zaten yapıldı. "
+            f"İkinci paylaşım kesin olarak engellendi (Sıradaki yarınki dosya: {q_stats.get('next_file')})."
+        )
+        return {
+            "status": "already_published_today",
+            "date": today_iso,
+            "queue_stats": q_stats,
+        }
 
-    # 1) 1080p Google Flow + 6 Parçalı Kombin Kolajı Üretimi ve Ana Kanallara Yayın
+    # 1) Desktop\guzel sıradaki kombinin 2K 9:16 üretimi ve Telegram (@guzelaibot) + guzelai.com yayını
     cycle_res = run_single_multi_agent_flow_hybrid_cycle(
         arch_id=arch_id if arch_id else None,
         try_instagram=try_instagram,
     )
 
-    # 2) Diğer tüm GüzelAI sosyal medya kanalları (YouTube Shorts, TikTok, X, Facebook, WhatsApp) paketlerini hazırla
+    # 2) Diğer sosyal medya kanalları için yerel arşiv paketlerini hazırla
     mc_summary = {
         "youtube_shorts": "ready_synced",
         "tiktok": "ready_synced",
@@ -366,19 +397,25 @@ def run_daily_all_channels_job(
     except Exception as mc_e:
         print(f"[Çoklu Kanal Paketleme Bilgisi]: {mc_e}")
 
-    # 3) Günlük Kanal Aktivite Raporunu hem kullanıcıya hem ajanın kendisine sun
-    report = generate_and_deliver_daily_activity_report(cycle_res, mc_summary, send_telegram_summary=True)
-
-    daily_ledger.setdefault("history", []).append(
-        {
-            "date": today_iso,
-            "timestamp": datetime.datetime.now().isoformat(),
-            "archetype_id": cycle_res.get("archetype_id"),
-            "report": report,
-        }
+    # 3) Günlük raporu yerel dosyaya kaydet (Telegram'a ekstra rapor mesajı gönderilmez; sadece saf kombin gider!)
+    report = generate_and_deliver_daily_activity_report(
+        cycle_res,
+        mc_summary,
+        send_telegram_summary=(os.environ.get("SEND_TELEGRAM_ACTIVITY_REPORT", "0") == "1"),
     )
-    DAILY_LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
-    DAILY_LEDGER_PATH.write_text(json.dumps(daily_ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if cycle_res.get("telegram") == "published":
+        daily_ledger.setdefault("history", []).append(
+            {
+                "date": today_iso,
+                "timestamp": datetime.datetime.now().isoformat(),
+                "archetype_id": cycle_res.get("archetype_id"),
+                "desktop_source_file": cycle_res.get("desktop_source_file", ""),
+                "report": report,
+            }
+        )
+        DAILY_LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
+        DAILY_LEDGER_PATH.write_text(json.dumps(daily_ledger, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
 

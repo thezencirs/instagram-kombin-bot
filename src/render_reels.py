@@ -357,7 +357,7 @@ def generate_hook_cover_photo(
     _draw_auto_pill_badge(
         draw=draw,
         center_x=W // 2,
-        center_y=S(180),
+        center_y=S(72),
         text="GÜZELAI HOLDİNG • MANKEN, MODA & REKLAM AJANSI",
         font=font_crest,
         fill_rgba=(16, 14, 18, 218),
@@ -378,7 +378,7 @@ def generate_hook_cover_photo(
     _draw_auto_pill_badge(
         draw=draw,
         center_x=W // 2,
-        center_y=S(240),
+        center_y=S(134),
         text=top_tag[:46],
         font=font_kicker,
         fill_rgba=(22, 10, 16, 242) if is_flight else (14, 14, 18, 238),
@@ -390,64 +390,91 @@ def generate_hook_cover_photo(
         outline_width=S(3) if is_flight else S(2),
     )
 
-    # 2) Sağ Dikey Sütunda 4 Yüzen Mini Kombin Parça Kartı (#1..#4 Numaralı Altın Rozet + Görsel + Fiyat)
-    showcase_keys = ["outerwear", "top", "bottom", "bag"]
-    card_w, card_h = S(188), S(205)
-    card_x = W - card_w - S(34)
-    start_y = S(340)
-    gap_y = S(222)
-
-    for idx_c, k_name in enumerate(showcase_keys):
-        p_match = next((p for p in prepared_items if p["key"] == k_name), None)
-        if not p_match:
-            continue
-        cy = start_y + idx_c * gap_y
-        # Yarı saydam lüks krem kart kutusu
+    # 2) Sağ Dikey Sütunda: Desktop\guzel orijinal kombin panosu varsa tek parça net vitrin kartı, yoksa 4 mini dekupe kartı
+    desktop_board_pil = outfit.get("_desktop_board_pil")
+    if desktop_board_pil is not None:
+        b_card_w, b_card_h = S(264), S(410)
+        b_card_x = W - b_card_w - S(30)
+        b_card_y = S(330)
         draw.rounded_rectangle(
-            (card_x, cy, card_x + card_w, cy + card_h),
-            radius=S(24),
-            fill=(252, 250, 246, 242),
+            (b_card_x, b_card_y, b_card_x + b_card_w, b_card_y + b_card_h),
+            radius=S(26),
+            fill=(252, 250, 246, 246),
             outline=(214, 182, 126, 255),
             width=S(3),
         )
-        thumb = p_match["img"].copy()
-        thumb.thumbnail((card_w - S(22), card_h - S(56)), Image.Resampling.LANCZOS)
-        tx = card_x + (card_w - thumb.width) // 2
-        ty = cy + S(8) + (card_h - S(56) - thumb.height) // 2
-        base.paste(thumb, (tx, ty), thumb)
-
-        # Sol üst altın numara rozeti (#1, #3, #4, #5 yerine kart sırası)
-        slot_num_map = {"outerwear": "#1", "top": "#3", "bottom": "#4", "bag": "#5"}
-        s_tag = slot_num_map.get(k_name, f"#{idx_c + 1}")
+        b_thumb = desktop_board_pil.copy()
+        b_thumb.thumbnail((b_card_w - S(20), b_card_h - S(62)), Image.Resampling.LANCZOS)
+        bx_t = b_card_x + (b_card_w - b_thumb.width) // 2
+        by_t = b_card_y + S(10) + (b_card_h - S(62) - b_thumb.height) // 2
+        base.paste(b_thumb.convert("RGBA"), (bx_t, by_t))
         draw.rounded_rectangle(
-            (card_x + S(10), cy + S(10), card_x + S(54), cy + S(38)),
-            radius=S(10),
-            fill=(16, 14, 20, 245),
-            outline=(218, 182, 118, 255),
-            width=S(2),
-        )
-        draw.text(
-            (card_x + S(32), cy + S(24)),
-            s_tag,
-            fill=(248, 218, 152, 255),
-            font=font_crest,
-            anchor="mm",
-        )
-
-        # Fiyat şeridi
-        price_txt = p_match["data"].get("price", "")
-        draw.rounded_rectangle(
-            (card_x + S(12), cy + card_h - S(44), card_x + card_w - S(12), cy + card_h - S(8)),
+            (b_card_x + S(12), b_card_y + b_card_h - S(46), b_card_x + b_card_w - S(12), b_card_y + b_card_h - S(10)),
             radius=S(12),
             fill=(16, 16, 22, 248),
         )
         draw.text(
-            (card_x + card_w // 2, cy + card_h - S(26)),
-            price_txt,
+            (b_card_x + b_card_w // 2, b_card_y + b_card_h - S(28)),
+            f"6 PARÇA • {outfit.get('total_price_str', '')}",
             fill=(242, 218, 178, 255),
-            font=font_mini_price,
+            font=get_font(18, bold=True),
             anchor="mm",
         )
+    else:
+        showcase_keys = ["outerwear", "top", "bottom", "bag"]
+        card_w, card_h = S(188), S(205)
+        card_x = W - card_w - S(34)
+        start_y = S(340)
+        gap_y = S(222)
+
+        for idx_c, k_name in enumerate(showcase_keys):
+            p_match = next((p for p in prepared_items if p["key"] == k_name), None)
+            if not p_match:
+                continue
+            cy = start_y + idx_c * gap_y
+            draw.rounded_rectangle(
+                (card_x, cy, card_x + card_w, cy + card_h),
+                radius=S(24),
+                fill=(252, 250, 246, 242),
+                outline=(214, 182, 126, 255),
+                width=S(3),
+            )
+            thumb = p_match["img"].copy()
+            thumb.thumbnail((card_w - S(22), card_h - S(56)), Image.Resampling.LANCZOS)
+            tx = card_x + (card_w - thumb.width) // 2
+            ty = cy + S(8) + (card_h - S(56) - thumb.height) // 2
+            base.paste(thumb, (tx, ty), thumb)
+
+            slot_num_map = {"outerwear": "#1", "top": "#3", "bottom": "#4", "bag": "#5"}
+            s_tag = slot_num_map.get(k_name, f"#{idx_c + 1}")
+            draw.rounded_rectangle(
+                (card_x + S(10), cy + S(10), card_x + S(54), cy + S(38)),
+                radius=S(10),
+                fill=(16, 14, 20, 245),
+                outline=(218, 182, 118, 255),
+                width=S(2),
+            )
+            draw.text(
+                (card_x + S(32), cy + S(24)),
+                s_tag,
+                fill=(248, 218, 152, 255),
+                font=font_crest,
+                anchor="mm",
+            )
+
+            price_txt = p_match["data"].get("price", "")
+            draw.rounded_rectangle(
+                (card_x + S(12), cy + card_h - S(44), card_x + card_w - S(12), cy + card_h - S(8)),
+                radius=S(12),
+                fill=(16, 16, 22, 248),
+            )
+            draw.text(
+                (card_x + card_w // 2, cy + card_h - S(26)),
+                price_txt,
+                fill=(242, 218, 178, 255),
+                font=font_mini_price,
+                anchor="mm",
+            )
 
     # 3) Alt-Merkez (3:4 ve 1:1 Profil Izgarası Güvenli Alanı: Y = S(1300)..S(1685)) Viral Hook Başlık Kutusu
     cover_hook_source = (
@@ -601,10 +628,31 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
         },
     ]
 
+    # Desktop\guzel orijinal kombin panosu mevcutsa %100 birebir görsel sadakat için yükle
+    desktop_board_pil = None
+    clean_board_rel = outfit.get("desktop_clean_board") or ""
+    clean_board_abs = _resolve_bot_path(clean_board_rel) if clean_board_rel else ""
+    if not clean_board_abs and outfit.get("desktop_source_path") and os.path.exists(outfit["desktop_source_path"]):
+        try:
+            from desktop_guzel_feeder import clean_desktop_board_image
+            from pathlib import Path as _P
+            desktop_board_pil = enhance_for_samsung_oled(clean_desktop_board_image(_P(outfit["desktop_source_path"])), is_cutout=False)
+        except Exception:
+            desktop_board_pil = None
+    elif clean_board_abs and os.path.exists(clean_board_abs):
+        desktop_board_pil = enhance_for_samsung_oled(Image.open(clean_board_abs).convert("RGB"), is_cutout=False)
+
+    if desktop_board_pil is not None:
+        outfit["_desktop_board_pil"] = desktop_board_pil
+
     # Görselleri 2K çözünürlüğe ölçekle ve Samsung OLED keskinleştirmesi uygula
     prepared_items = []
     for cfg in items_cfg:
         item_data = outfit["items"][cfg["key"]]
+        if desktop_board_pil is not None and not _resolve_bot_path(item_data.get("local_asset", "")):
+            raw_img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+            prepared_items.append({**cfg, "data": item_data, "img": raw_img})
+            continue
         raw_img = load_cutout_image(item_data)
         tw, th = cfg["target_size"]
         scale_f = min(tw / max(1, raw_img.width), th / max(1, raw_img.height))
@@ -621,6 +669,7 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
 
     # Dergi Kalitesinde %100 Dikey 9:16 Viral Hook Kapak Fotoğrafını (output/hook_cover.jpg) üret
     hook_cover_rgb = generate_hook_cover_photo(outfit, model_frames, prepared_items, out_dir)
+    outfit.pop("_desktop_board_pil", None)
     outfit["hook_cover_path"] = os.path.join(out_dir, "hook_cover.jpg")
 
     # Senkronize %100 Dikey 9:16 Pinterest / Telegram Lookbook Kolajını (output/pinterest_fashion_collage.jpg) üret
@@ -629,9 +678,10 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
         pin_draw = ImageDraw.Draw(pin_canvas)
         pin_draw.rounded_rectangle([S(28), S(28), W - S(28), S(190)], radius=S(24), fill=(20, 18, 24))
         model_badge_str = outfit.get("guzelai_model_badge") or "guzelai.com • Resmi Manken"
+        clean_mb = model_badge_str.replace("guzelai.com • ", "").replace("GUZELAI.COM • ", "").strip()
         pin_draw.text(
             (S(56), S(48)),
-            f"GUZELAI.COM • {model_badge_str.upper()} • LOOKBOOK KOLAJI",
+            f"GUZELAI.COM • {clean_mb.upper()} • LOOKBOOK KOLAJI",
             fill=(212, 175, 55),
             font=get_font(20, bold=True),
         )
@@ -657,43 +707,72 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
             )
             pin_canvas.paste(m_fit, (S(32), S(218)))
         pin_draw.rounded_rectangle([S(44), S(1595), S(502), S(1672)], radius=S(16), fill=(18, 16, 22))
-        pin_draw.text((S(62), S(1608)), f"★ {model_badge_str}", fill=(212, 175, 55), font=get_font(18, bold=True))
+        pin_draw.text((S(62), S(1608)), f"• {model_badge_str}", fill=(212, 175, 55), font=get_font(18, bold=True))
         pin_draw.text((S(62), S(1638)), "Doğrulanmış Linkler: guzelai.com/#kombinler", fill=(255, 255, 255), font=get_font(16, bold=False))
 
-        # Sağ Sütun: 6 Parça İzole Ürün Kartları (2x3 Izgara — Aktif Kombinle %100 Senkronize)
-        card_w, card_h = S(254), S(474)
-        start_x, start_y = S(536), S(214)
-        gap_x, gap_y = S(14), S(24)
-        for idx_p, p_item in enumerate(prepared_items[:6]):
-            col_p = idx_p % 2
-            row_p = idx_p // 2
-            cx0 = start_x + col_p * (card_w + gap_x)
-            cy0 = start_y + row_p * (card_h + gap_y)
-            cx1 = cx0 + card_w
-            cy1 = cy0 + card_h
-            pin_draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=S(22), fill=(255, 255, 255), outline=(226, 218, 208), width=S(2))
-            p_thumb = p_item["img"].copy()
-            p_thumb.thumbnail((S(210), S(280)), Image.Resampling.LANCZOS)
-            px_t = cx0 + (card_w - p_thumb.width) // 2
-            py_t = cy0 + S(18) + (S(280) - p_thumb.height) // 2
-            pin_canvas.paste(p_thumb.convert("RGB"), (px_t, py_t), p_thumb)
-            it_d = p_item["data"]
-            cat_short = str(it_d.get("category_label") or "")[:12].upper()
-            b_txt = f"GUZELAI • {cat_short}" if cat_short else "GUZELAI"
-            n_txt = str(it_d.get("name") or "").replace("Guzelai ", "")[:24]
-            pr_txt = str(it_d.get("price") or "")
-            sk_txt = str(it_d.get("sku") or "")
-            pin_draw.text((cx0 + S(16), cy0 + S(316)), f"#{idx_p + 1} {b_txt[:18]}", fill=(140, 28, 36), font=get_font(16, bold=True))
-            pin_draw.text((cx0 + S(16), cy0 + S(346)), n_txt, fill=(40, 36, 42), font=get_font(15, bold=False))
-            pin_draw.rounded_rectangle([cx0 + S(14), cy0 + S(384), cx1 - S(14), cy0 + S(454)], radius=S(14), fill=(20, 18, 24))
-            pin_draw.text((cx0 + S(26), cy0 + S(394)), pr_txt, fill=(212, 175, 55), font=get_font(20, bold=True))
-            pin_draw.text((cx0 + S(26), cy0 + S(424)), f"Kod: {sk_txt}", fill=(195, 190, 185), font=get_font(14, bold=False))
+        # Sağ Sütun: Desktop\guzel orijinal kombin panosu + 6 Parça Kartı VEYA 6 İzole Ürün Kartı
+        if desktop_board_pil is not None:
+            r_x0, r_y0, r_x1, r_y1 = S(536), S(214), W - S(28), S(1040)
+            pin_draw.rounded_rectangle([r_x0, r_y0, r_x1, r_y1], radius=S(24), fill=(255, 255, 255), outline=(214, 182, 126), width=S(3))
+            b_fit = desktop_board_pil.copy()
+            b_fit.thumbnail((r_x1 - r_x0 - S(24), r_y1 - r_y0 - S(24)), Image.Resampling.LANCZOS)
+            pin_canvas.paste(b_fit, (r_x0 + (r_x1 - r_x0 - b_fit.width) // 2, r_y0 + (r_y1 - r_y0 - b_fit.height) // 2))
+
+            spec_w, spec_h = S(254), S(198)
+            sx0, sy0 = S(536), S(1060)
+            for idx_p, p_item in enumerate(prepared_items[:6]):
+                col_p = idx_p % 2
+                row_p = idx_p // 2
+                cx0 = sx0 + col_p * (spec_w + S(14))
+                cy0 = sy0 + row_p * (spec_h + S(16))
+                cx1, cy1 = cx0 + spec_w, cy0 + spec_h
+                pin_draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=S(18), fill=(255, 255, 255), outline=(226, 218, 208), width=S(2))
+                it_d = p_item["data"]
+                cat_short = _tr_upper(str(it_d.get("category_label") or ""))[:18]
+                n_raw = str(it_d.get("name") or "").replace("Guzelai ", "").strip()
+                n_txt = n_raw if len(n_raw) <= 28 else (n_raw[:27].rsplit(" ", 1)[0] + "…")
+                pr_txt = str(it_d.get("price") or "")
+                sk_txt = str(it_d.get("sku") or "")
+                cat_hdr = f"#{idx_p + 1} GUZELAI • {cat_short}"
+                pin_draw.text((cx0 + S(14), cy0 + S(18)), cat_hdr, fill=(140, 28, 36), font=_fit_font_to_width(pin_draw, cat_hdr, get_font(14, bold=True), spec_w - S(28), bold=True))
+                pin_draw.text((cx0 + S(14), cy0 + S(48)), n_txt, fill=(32, 30, 36), font=_fit_font_to_width(pin_draw, n_txt, get_font(15, bold=True), spec_w - S(28), bold=True))
+                pin_draw.rounded_rectangle([cx0 + S(12), cy0 + S(92), cx1 - S(12), cy0 + S(182)], radius=S(14), fill=(20, 18, 24))
+                pin_draw.text((cx0 + S(22), cy0 + S(104)), pr_txt, fill=(212, 175, 55), font=get_font(22, bold=True))
+                pin_draw.text((cx0 + S(22), cy0 + S(144)), f"Kod: {sk_txt}", fill=(195, 190, 185), font=get_font(14, bold=False))
+        else:
+            card_w, card_h = S(254), S(474)
+            start_x, start_y = S(536), S(214)
+            gap_x, gap_y = S(14), S(24)
+            for idx_p, p_item in enumerate(prepared_items[:6]):
+                col_p = idx_p % 2
+                row_p = idx_p // 2
+                cx0 = start_x + col_p * (card_w + gap_x)
+                cy0 = start_y + row_p * (card_h + gap_y)
+                cx1 = cx0 + card_w
+                cy1 = cy0 + card_h
+                pin_draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=S(22), fill=(255, 255, 255), outline=(226, 218, 208), width=S(2))
+                p_thumb = p_item["img"].copy()
+                p_thumb.thumbnail((S(210), S(280)), Image.Resampling.LANCZOS)
+                px_t = cx0 + (card_w - p_thumb.width) // 2
+                py_t = cy0 + S(18) + (S(280) - p_thumb.height) // 2
+                pin_canvas.paste(p_thumb.convert("RGB"), (px_t, py_t), p_thumb)
+                it_d = p_item["data"]
+                cat_short = str(it_d.get("category_label") or "")[:12].upper()
+                b_txt = f"GUZELAI • {cat_short}" if cat_short else "GUZELAI"
+                n_txt = str(it_d.get("name") or "").replace("Guzelai ", "")[:24]
+                pr_txt = str(it_d.get("price") or "")
+                sk_txt = str(it_d.get("sku") or "")
+                pin_draw.text((cx0 + S(16), cy0 + S(316)), f"#{idx_p + 1} {b_txt[:18]}", fill=(140, 28, 36), font=get_font(16, bold=True))
+                pin_draw.text((cx0 + S(16), cy0 + S(346)), n_txt, fill=(40, 36, 42), font=get_font(15, bold=False))
+                pin_draw.rounded_rectangle([cx0 + S(14), cy0 + S(384), cx1 - S(14), cy0 + S(454)], radius=S(14), fill=(20, 18, 24))
+                pin_draw.text((cx0 + S(26), cy0 + S(394)), pr_txt, fill=(212, 175, 55), font=get_font(20, bold=True))
+                pin_draw.text((cx0 + S(26), cy0 + S(424)), f"Kod: {sk_txt}", fill=(195, 190, 185), font=get_font(14, bold=False))
 
         # Alt Bilgi Barı
         pin_draw.rounded_rectangle([S(28), S(1716), W - S(28), S(1892)], radius=S(24), fill=(20, 18, 24))
         pin_draw.text(
             (S(56), S(1748)),
-            f"★ GUZELAI ÖZEL KOLEKSİYON • MANKEN: {model_badge_str.upper()}",
+            f"GUZELAI ÖZEL KOLEKSİYON • MANKEN: {clean_mb.upper()}",
             fill=(212, 175, 55),
             font=get_font(20, bold=True),
         )
@@ -747,7 +826,7 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
             cdraw.rounded_rectangle((28, 28, cw - 28, ch - 28), radius=34, outline=(204, 173, 120, 215), width=3)
             cdraw.rounded_rectangle((56, 90, cw - 56, 185), radius=28, fill=(14, 14, 18, 255))
             cdraw.text((cw // 2, 137), "GUZELAI • ÖZEL KOLEKSİYON PARÇASI", fill=(255, 255, 255, 255), font=get_font(26, bold=True), anchor="mm")
-            p_img = p["img"].copy()
+            p_img = (desktop_board_pil.copy().convert("RGBA") if desktop_board_pil is not None else p["img"].copy())
             p_img.thumbnail((820, 1060), Image.Resampling.LANCZOS)
             card_bg.paste(p_img, ((cw - p_img.width) // 2, 240 + (1060 - p_img.height) // 2), p_img)
             cdraw.rounded_rectangle((56, 1380, cw - 56, 1810), radius=34, fill=(14, 14, 18, 248))
@@ -857,34 +936,73 @@ def render_kombin_reel(outfit: dict, output_mp4: str, watermark: str = "@guzelai
                 outline_width=S(2),
             )
 
-            # 1) Önce tüm kıyafet görsellerini çiz
+            # 1) Desktop\guzel orijinal kombin panosu varsa %100 birebir vitrin kartı + 6 animasyonlu fiyat hapı çiz
             active_labels = []
-            for idx, p in enumerate(prepared_items):
-                dt = (t - p["t_in"]) / 0.60
-                if dt <= 0:
-                    continue
-                prog = ease_out_back(min(1.0, dt))
-                float_y = math.sin(t * 3.0 + idx * 1.1) * S(4.0) if dt >= 1.0 else 0.0
-                cur_x = int(p["start_xy"][0] + (p["target_xy"][0] - p["start_xy"][0]) * prog)
-                cur_y = int(p["start_xy"][1] + (p["target_xy"][1] - p["start_xy"][1]) * prog + float_y)
-                cur_angle = p["start_angle"] * (1.0 - min(1.0, dt))
+            if desktop_board_pil is not None:
+                b_prog_in = ease_out_back(min(1.0, max(0.01, (t - 0.30) / 0.55)))
+                frame_x0, frame_y0 = S(52), int(S(168) + (1.0 - b_prog_in) * S(80))
+                frame_x1, frame_y1 = W - S(52), int(S(1178) + (1.0 - b_prog_in) * S(80))
+                draw.rounded_rectangle(
+                    (frame_x0, frame_y0, frame_x1, frame_y1),
+                    radius=S(30),
+                    fill=(255, 254, 251, 252),
+                    outline=(212, 178, 118, 245),
+                    width=S(3),
+                )
+                zoom_b = 1.0 + 0.022 * math.sin(max(0.0, t - 0.35) * 0.55)
+                inner_w = frame_x1 - frame_x0 - S(28)
+                inner_h = frame_y1 - frame_y0 - S(28)
+                b_work = desktop_board_pil.copy()
+                b_work.thumbnail((int(inner_w * zoom_b), int(inner_h * zoom_b)), Image.Resampling.LANCZOS)
+                if b_work.width > inner_w or b_work.height > inner_h:
+                    cx_b = max(0, (b_work.width - inner_w) // 2)
+                    cy_b = max(0, (b_work.height - inner_h) // 2)
+                    b_work = b_work.crop((cx_b, cy_b, cx_b + min(inner_w, b_work.width), cy_b + min(inner_h, b_work.height)))
+                bx_p = frame_x0 + (frame_x1 - frame_x0 - b_work.width) // 2
+                by_p = frame_y0 + (frame_y1 - frame_y0 - b_work.height) // 2
+                canvas.paste(b_work.convert("RGBA"), (bx_p, by_p))
 
-                item_img = p["img"]
-                if abs(cur_angle) > 0.3:
-                    item_img = item_img.rotate(cur_angle, resample=Image.Resampling.BICUBIC, expand=True)
-
-                canvas.paste(item_img, (cur_x, cur_y), item_img)
-
-                if dt > 0.40:
-                    lbl_prog = min(1.0, (dt - 0.40) / 0.36)
-                    lx, ly = p["label_xy"]
-                    ly_anim = int(ly + (1.0 - lbl_prog) * S(18))
-                    pulse_strength = max(0.0, 1.0 - max(0.0, dt - 0.65) / 0.55)
+                dock_positions = [
+                    (S(210), S(1240)), (S(540), S(1240)), (S(870), S(1240)),
+                    (S(210), S(1345)), (S(540), S(1345)), (S(870), S(1345)),
+                ]
+                for idx, p in enumerate(prepared_items[:6]):
+                    t_pill = 0.45 + idx * 0.38
+                    dt = (t - t_pill) / 0.42
+                    if dt <= 0:
+                        continue
+                    lbl_prog = ease_out_back(min(1.0, dt))
+                    lx, ly = dock_positions[idx]
+                    ly_anim = int(ly + (1.0 - lbl_prog) * S(22))
+                    pulse_strength = max(0.0, 1.0 - max(0.0, dt - 0.55) / 0.60)
                     active_labels.append((idx + 1, lx, ly_anim, p["data"], p["key"], pulse_strength))
+            else:
+                for idx, p in enumerate(prepared_items):
+                    dt = (t - p["t_in"]) / 0.60
+                    if dt <= 0:
+                        continue
+                    prog = ease_out_back(min(1.0, dt))
+                    float_y = math.sin(t * 3.0 + idx * 1.1) * S(4.0) if dt >= 1.0 else 0.0
+                    cur_x = int(p["start_xy"][0] + (p["target_xy"][0] - p["start_xy"][0]) * prog)
+                    cur_y = int(p["start_xy"][1] + (p["target_xy"][1] - p["start_xy"][1]) * prog + float_y)
+                    cur_angle = p["start_angle"] * (1.0 - min(1.0, dt))
+
+                    item_img = p["img"]
+                    if abs(cur_angle) > 0.3:
+                        item_img = item_img.rotate(cur_angle, resample=Image.Resampling.BICUBIC, expand=True)
+
+                    canvas.paste(item_img, (cur_x, cur_y), item_img)
+
+                    if dt > 0.40:
+                        lbl_prog = min(1.0, (dt - 0.40) / 0.36)
+                        lx, ly = p["label_xy"]
+                        ly_anim = int(ly + (1.0 - lbl_prog) * S(18))
+                        pulse_strength = max(0.0, 1.0 - max(0.0, dt - 0.65) / 0.55)
+                        active_labels.append((idx + 1, lx, ly_anim, p["data"], p["key"], pulse_strength))
 
             # 2) Ajan 33 LARA: Numaralı (#1..#6) Altın Rozetli & Tek Marka ("GUZELAI") Fiyat Etiketleri
             for slot_no, lx, ly_anim, item_d, item_k, pulse_s in active_labels:
-                slot_tag_short = short_slot_badge_tr(item_k, item_d)[:10]
+                slot_tag_short = _tr_upper(short_slot_badge_tr(item_k, item_d))[:16]
                 raw_b = f"GUZELAI • {slot_tag_short}" if slot_tag_short else "GUZELAI"
                 price = item_d["price"]
                 pill_brand_font = _fit_font_to_width(draw, raw_b, font_brand, S(210), bold=True)

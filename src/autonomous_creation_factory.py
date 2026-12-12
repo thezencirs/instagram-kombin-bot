@@ -171,6 +171,30 @@ FASHION_ATELIER_DESIGNERS = [
 ]
 
 
+_CACHED_GH_TOKEN: Optional[str] = None
+
+
+def _resolve_gh_token() -> str:
+    global _CACHED_GH_TOKEN
+    if os.environ.get("LOCAL_ONLY", "0") == "1" or os.environ.get("DISABLE_GITHUB_SYNC", "0") == "1":
+        return ""
+    env_tok = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    if env_tok:
+        return env_tok
+    if _CACHED_GH_TOKEN is not None:
+        return _CACHED_GH_TOKEN
+    gh_win = Path(r"C:\Users\zenci\.gemini\antigravity\scratch\tools\gh\bin\gh.exe")
+    if gh_win.exists():
+        try:
+            import subprocess
+            _CACHED_GH_TOKEN = subprocess.check_output([str(gh_win), "auth", "token"], text=True, timeout=5).strip()
+            return _CACHED_GH_TOKEN
+        except Exception:
+            pass
+    _CACHED_GH_TOKEN = ""
+    return ""
+
+
 def load_zero_repeat_ledger() -> dict:
     os.makedirs(LEDGER_PATH.parent, exist_ok=True)
     data = {
@@ -197,13 +221,7 @@ def load_zero_repeat_ledger() -> dict:
             pass
 
     # GitHub Contents API üzerinden buluttaki en güncel sıfır-tekrar defterini çek ve birleştir
-    if (
-        os.environ.get("LOCAL_ONLY", "0") == "1"
-        or os.environ.get("DISABLE_GITHUB_SYNC", "0") == "1"
-    ):
-        gh_token = ""
-    else:
-        gh_token = os.environ.get("GH_TOKEN", "").strip()
+    gh_token = _resolve_gh_token()
     if gh_token:
         try:
             r = requests.get(
@@ -253,7 +271,7 @@ def save_zero_repeat_ledger(data: dict, sync_github: bool = False) -> None:
     with open(LEDGER_PATH, "w", encoding="utf-8") as f:
         f.write(raw_json)
 
-    gh_token = os.environ.get("GH_TOKEN", "").strip()
+    gh_token = _resolve_gh_token()
     if sync_github and gh_token:
         try:
             api_url = "https://api.github.com/repos/thezencirs/instagram-kombin-bot/contents/output/zero_repeat_ledger.json"
@@ -444,17 +462,20 @@ def cloud_fetch_ai_image(prompt: str, width: int, height: int, seed: int) -> Opt
     h = max(512, min(1344, (height // 64) * 64))
     safe_seed = int(abs(seed) % 2147483000)
 
-    providers = [
-        ("https://black-forest-labs-flux-1-schnell.hf.space", [prompt, safe_seed, False, w, h, 4]),
+    all_providers = [
         ("https://multimodalart-flux-1-merged.hf.space", [prompt, safe_seed, False, w, h, 3.5, 6]),
+        ("https://black-forest-labs-flux-1-schnell.hf.space", [prompt, safe_seed, False, w, h, 4]),
     ]
+    # Tam boy insan mankende 6-adımlı flux-1-merged öncelikli; kare ürün dekupelerinde iki Space arasında dengeli dağıt
+    providers = all_providers if h > w else (all_providers if (safe_seed % 2 == 0) else list(reversed(all_providers)))
     for space_url, p_data in providers:
         for attempt in range(1, 3):
             try:
-                img = _call_hf_flux_space(space_url, p_data)
+                img = _call_hf_flux_space(space_url, p_data, timeout_sec=80)
                 if img is not None:
                     if (img.width, img.height) != (width, height):
                         img = img.resize((width, height), Image.Resampling.LANCZOS)
+                    time.sleep(1.2)
                     return img
             except Exception as e:
                 print(f"  [Bulut FLUX Sentez Denemesi {space_url} #{attempt}] {e}")

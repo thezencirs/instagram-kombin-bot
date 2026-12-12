@@ -118,8 +118,9 @@ def enforce_guzelai_single_brand(outfit: Dict[str, Any]) -> Dict[str, Any]:
                 continue
             it["brand"] = CANONICAL_BRAND
             clean_name = scrub_external_brands(str(it.get("name") or ""))
+            clean_name = re.sub(r"^(?:guzelai\s+)+", "", clean_name, flags=re.IGNORECASE).strip()
             if not clean_name:
-                clean_name = f"{CANONICAL_BRAND} Özel Koleksiyon Parçası"
+                clean_name = "Özel Koleksiyon Parçası"
             it["name"] = clean_name
             it["full_name"] = f"{CANONICAL_BRAND} {clean_name}"
             if it.get("category_label"):

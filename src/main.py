@@ -81,6 +81,7 @@ def build_caption(outfit: dict) -> str:
         "• Renk & Doku: 60-30-10 renk dengesiyle mat yün kaşe, yumuşak triko ve deri aksesuarlar kusursuz bütünlük sağlar."
     )
 
+    top_emoji = "👕" if seg in ("erkek", "erkek_cocuk") else "👚"
     lines = [
         f"✨ {clean_headline}",
         "",
@@ -88,7 +89,7 @@ def build_caption(outfit: dict) -> str:
         "",
         f"1️⃣ 🧥 {c_out}: {items['outerwear']['brand']} – {items['outerwear']['name']} ({items['outerwear']['price']} | Kod: {items['outerwear'].get('sku', '-')}) 👉 {u_out}",
         f"2️⃣ 🕶️ {c_cap}: {items['cap']['brand']} – {items['cap']['name']} ({items['cap']['price']} | Kod: {items['cap'].get('sku', '-')}) 👉 {u_cap}",
-        f"3️⃣ 👚 {c_top}: {items['top']['brand']} – {items['top']['name']} ({items['top']['price']} | Kod: {items['top'].get('sku', '-')}) 👉 {u_top}",
+        f"3️⃣ {top_emoji} {c_top}: {items['top']['brand']} – {items['top']['name']} ({items['top']['price']} | Kod: {items['top'].get('sku', '-')}) 👉 {u_top}",
         f"4️⃣ 👖 {c_bot}: {items['bottom']['brand']} – {items['bottom']['name']} ({items['bottom']['price']} | Kod: {items['bottom'].get('sku', '-')}) 👉 {u_bot}",
         f"5️⃣ {slot5_emoji} {c_bag}: {items['bag']['brand']} – {items['bag']['name']} ({items['bag']['price']} | Kod: {items['bag'].get('sku', '-')}) 👉 {u_bag}",
         f"6️⃣ 👟 {c_sho}: {items['shoes']['brand']} – {items['shoes']['name']} ({items['shoes']['price']} | Kod: {items['shoes'].get('sku', '-')}) 👉 {u_sho}",

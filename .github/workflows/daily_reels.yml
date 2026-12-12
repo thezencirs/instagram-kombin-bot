@@ -1,9 +1,6 @@
-name: GüzelAI Holding A.Ş. — Günlük Sabah 1 Viral Kombin (09:15 TSİ • Maksimum Verimlilik Modu)
+name: GüzelAI Holding A.Ş. — Bulut Yedek Akışı (Devre Dışı • Yerel Desktop\guzel Günde 1 Modu Aktif)
 
 on:
-  schedule:
-    # Günde SADECE 1 Kez — Sabah 09:15 TSİ (06:15 UTC)
-    - cron: '15 6 * * *'
   workflow_dispatch:
     inputs:
       slot_name:
