@@ -1,11 +1,17 @@
 {
   "consumed_hashes": [
-    "54ae6792d293745a"
+    "54ae6792d293745a",
+    "baf8c2f85253efa4"
   ],
-  "consumed_dhashes": [],
-  "consumed_files": [],
+  "consumed_dhashes": [
+    "ffb434b4b4b8e465"
+  ],
+  "consumed_files": [
+    "Adidas Originals Sneakers.jpg"
+  ],
   "published_dates": [
-    "2026-12-02"
+    "2026-12-02",
+    "2026-12-13"
   ],
   "history": [
     {
@@ -14,6 +20,14 @@
       "file_hash": "54ae6792d293745a",
       "file_dhash": "",
       "archetype_id": "guzelai_dg01_valentina_cikolata_deri_gold_kapsul"
+    },
+    {
+      "date": "2026-12-13",
+      "timestamp": "2026-12-13T09:06:52.338601+03:00",
+      "file_name": "Adidas Originals Sneakers.jpg",
+      "file_hash": "baf8c2f85253efa4",
+      "file_dhash": "ffb434b4b4b8e465",
+      "archetype_id": "erkek_guzelai_dg_baf8c2f8_kenzo_takahashi"
     }
   ]
 }
