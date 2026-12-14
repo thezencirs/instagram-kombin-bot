@@ -1,17 +1,21 @@
 {
   "consumed_hashes": [
     "54ae6792d293745a",
-    "baf8c2f85253efa4"
+    "baf8c2f85253efa4",
+    "75a511a63a088a26"
   ],
   "consumed_dhashes": [
-    "ffb434b4b4b8e465"
+    "ffb434b4b4b8e465",
+    "3178f4c5c3c1c5c5"
   ],
   "consumed_files": [
-    "Adidas Originals Sneakers.jpg"
+    "Adidas Originals Sneakers.jpg",
+    "Brown Knit Polo & Cream Pleated Trousers _ Old Money Summer Fit.jpg"
   ],
   "published_dates": [
     "2026-12-02",
-    "2026-12-13"
+    "2026-12-13",
+    "2026-12-14"
   ],
   "history": [
     {
@@ -28,6 +32,14 @@
       "file_hash": "baf8c2f85253efa4",
       "file_dhash": "ffb434b4b4b8e465",
       "archetype_id": "erkek_guzelai_dg_baf8c2f8_kenzo_takahashi"
+    },
+    {
+      "date": "2026-12-14",
+      "timestamp": "2026-12-14T21:44:57.417190+03:00",
+      "file_name": "Brown Knit Polo & Cream Pleated Trousers _ Old Money Summer Fit.jpg",
+      "file_hash": "75a511a63a088a26",
+      "file_dhash": "3178f4c5c3c1c5c5",
+      "archetype_id": "erkek_guzelai_dg_75a511a6_mateo_silva"
     }
   ]
 }
