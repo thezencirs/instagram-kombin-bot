@@ -195,7 +195,8 @@
     "atelier_kadin_arnavutkoy_sahil_kis_v23",
     "atelier_kadin_cengelkoy_bogaz_kis_v23",
     "erkek_guzelai_dg_baf8c2f8_kenzo_takahashi",
-    "erkek_guzelai_dg_75a511a6_mateo_silva"
+    "erkek_guzelai_dg_75a511a6_mateo_silva",
+    "kadin_guzelai_dg_7d2f1529_aura_kaya"
   ],
   "retired_model_frames": [
     "assets/kadin_gala01_step1.jpg",
@@ -392,7 +393,8 @@
     "assets/atelier_kadin_arnavutkoy_sahil_kis_v23_step1.jpg",
     "assets/atelier_kadin_cengelkoy_bogaz_kis_v23_step1.jpg",
     "assets/erkek_guzelai_dg_baf8c2f8_step1.jpg",
-    "assets/erkek_guzelai_dg_75a511a6_step1.jpg"
+    "assets/erkek_guzelai_dg_75a511a6_step1.jpg",
+    "assets/kadin_guzelai_dg_7d2f1529_step1.jpg"
   ],
   "telegram_dispatched_ids": [
     "halloween_party_couple_vampiric_noir",
@@ -594,8 +596,9 @@
     "atelier_kadin_arnavutkoy_sahil_kis_v23",
     "atelier_kadin_cengelkoy_bogaz_kis_v23",
     "erkek_guzelai_dg_baf8c2f8_kenzo_takahashi",
-    "erkek_guzelai_dg_75a511a6_mateo_silva"
+    "erkek_guzelai_dg_75a511a6_mateo_silva",
+    "kadin_guzelai_dg_7d2f1529_aura_kaya"
   ],
-  "last_telegram_dispatch_ts": 1797273893.135049,
-  "updated_at": "2026-12-14T18:44:53.136049Z"
+  "last_telegram_dispatch_ts": 1797314538.157423,
+  "updated_at": "2026-12-15T06:02:18.158468Z"
 }
