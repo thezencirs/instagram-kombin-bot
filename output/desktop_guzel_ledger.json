@@ -2,20 +2,24 @@
   "consumed_hashes": [
     "54ae6792d293745a",
     "baf8c2f85253efa4",
-    "75a511a63a088a26"
+    "75a511a63a088a26",
+    "7d2f15291cb55367"
   ],
   "consumed_dhashes": [
     "ffb434b4b4b8e465",
-    "3178f4c5c3c1c5c5"
+    "3178f4c5c3c1c5c5",
+    "cc98ccccc5a59d99"
   ],
   "consumed_files": [
     "Adidas Originals Sneakers.jpg",
-    "Brown Knit Polo & Cream Pleated Trousers _ Old Money Summer Fit.jpg"
+    "Brown Knit Polo & Cream Pleated Trousers _ Old Money Summer Fit.jpg",
+    "Couple matching outfits.jpg"
   ],
   "published_dates": [
     "2026-12-02",
     "2026-12-13",
-    "2026-12-14"
+    "2026-12-14",
+    "2026-12-15"
   ],
   "history": [
     {
@@ -40,6 +44,14 @@
       "file_hash": "75a511a63a088a26",
       "file_dhash": "3178f4c5c3c1c5c5",
       "archetype_id": "erkek_guzelai_dg_75a511a6_mateo_silva"
+    },
+    {
+      "date": "2026-12-15",
+      "timestamp": "2026-12-15T09:06:52.567489+03:00",
+      "file_name": "Couple matching outfits.jpg",
+      "file_hash": "7d2f15291cb55367",
+      "file_dhash": "cc98ccccc5a59d99",
+      "archetype_id": "kadin_guzelai_dg_7d2f1529_aura_kaya"
     }
   ]
 }
