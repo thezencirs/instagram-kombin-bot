@@ -197,7 +197,8 @@
     "erkek_guzelai_dg_baf8c2f8_kenzo_takahashi",
     "erkek_guzelai_dg_75a511a6_mateo_silva",
     "kadin_guzelai_dg_7d2f1529_aura_kaya",
-    "kadin_guzelai_dg_b9026373_elena_rostova"
+    "kadin_guzelai_dg_b9026373_elena_rostova",
+    "kadin_guzelai_dg_4804e60f_selene_noir"
   ],
   "retired_model_frames": [
     "assets/kadin_gala01_step1.jpg",
@@ -396,7 +397,8 @@
     "assets/erkek_guzelai_dg_baf8c2f8_step1.jpg",
     "assets/erkek_guzelai_dg_75a511a6_step1.jpg",
     "assets/kadin_guzelai_dg_7d2f1529_step1.jpg",
-    "assets/kadin_guzelai_dg_b9026373_step1.jpg"
+    "assets/kadin_guzelai_dg_b9026373_step1.jpg",
+    "assets/kadin_guzelai_dg_4804e60f_step1.jpg"
   ],
   "telegram_dispatched_ids": [
     "halloween_party_couple_vampiric_noir",
@@ -600,8 +602,9 @@
     "erkek_guzelai_dg_baf8c2f8_kenzo_takahashi",
     "erkek_guzelai_dg_75a511a6_mateo_silva",
     "kadin_guzelai_dg_7d2f1529_aura_kaya",
-    "kadin_guzelai_dg_b9026373_elena_rostova"
+    "kadin_guzelai_dg_b9026373_elena_rostova",
+    "kadin_guzelai_dg_4804e60f_selene_noir"
   ],
-  "last_telegram_dispatch_ts": 1797401370.1603134,
-  "updated_at": "2026-12-16T06:09:30.160313Z"
+  "last_telegram_dispatch_ts": 1797487405.746058,
+  "updated_at": "2026-12-17T06:03:25.747057Z"
 }
