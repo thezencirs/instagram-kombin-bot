@@ -5,21 +5,24 @@
     "75a511a63a088a26",
     "7d2f15291cb55367",
     "b9026373f94cebb6",
-    "4804e60f7391dfd2"
+    "4804e60f7391dfd2",
+    "e2a8a006ea7d742a"
   ],
   "consumed_dhashes": [
     "ffb434b4b4b8e465",
     "3178f4c5c3c1c5c5",
     "cc98ccccc5a59d99",
     "70e3a89c88e4b989",
-    "ea49cdceb737e666"
+    "ea49cdceb737e666",
+    "11582c437535a525"
   ],
   "consumed_files": [
     "Adidas Originals Sneakers.jpg",
     "Brown Knit Polo & Cream Pleated Trousers _ Old Money Summer Fit.jpg",
     "Couple matching outfits.jpg",
     "d (1).jpg",
-    "d (2).jpg"
+    "d (2).jpg",
+    "d (3).jpg"
   ],
   "published_dates": [
     "2026-12-02",
@@ -27,7 +30,8 @@
     "2026-12-14",
     "2026-12-15",
     "2026-12-16",
-    "2026-12-17"
+    "2026-12-17",
+    "2026-12-18"
   ],
   "history": [
     {
@@ -76,6 +80,14 @@
       "file_hash": "4804e60f7391dfd2",
       "file_dhash": "ea49cdceb737e666",
       "archetype_id": "kadin_guzelai_dg_4804e60f_selene_noir"
+    },
+    {
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18T09:09:46.986234+03:00",
+      "file_name": "d (3).jpg",
+      "file_hash": "e2a8a006ea7d742a",
+      "file_dhash": "11582c437535a525",
+      "archetype_id": "kadin_guzelai_dg_e2a8a006_chloe_bennett"
     }
   ]
 }
