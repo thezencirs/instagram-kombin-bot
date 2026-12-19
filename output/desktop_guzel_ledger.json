@@ -6,7 +6,8 @@
     "7d2f15291cb55367",
     "b9026373f94cebb6",
     "4804e60f7391dfd2",
-    "e2a8a006ea7d742a"
+    "e2a8a006ea7d742a",
+    "6cf8a3c89e7c6d73"
   ],
   "consumed_dhashes": [
     "ffb434b4b4b8e465",
@@ -14,7 +15,8 @@
     "cc98ccccc5a59d99",
     "70e3a89c88e4b989",
     "ea49cdceb737e666",
-    "11582c437535a525"
+    "11582c437535a525",
+    "c6a6c6c5c6cececa"
   ],
   "consumed_files": [
     "Adidas Originals Sneakers.jpg",
@@ -22,7 +24,8 @@
     "Couple matching outfits.jpg",
     "d (1).jpg",
     "d (2).jpg",
-    "d (3).jpg"
+    "d (3).jpg",
+    "d (4).jpg"
   ],
   "published_dates": [
     "2026-12-02",
@@ -31,7 +34,8 @@
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
-    "2026-12-18"
+    "2026-12-18",
+    "2026-12-19"
   ],
   "history": [
     {
@@ -88,6 +92,14 @@
       "file_hash": "e2a8a006ea7d742a",
       "file_dhash": "11582c437535a525",
       "archetype_id": "kadin_guzelai_dg_e2a8a006_chloe_bennett"
+    },
+    {
+      "date": "2026-12-19",
+      "timestamp": "2026-12-19T09:09:47.689959+03:00",
+      "file_name": "d (4).jpg",
+      "file_hash": "6cf8a3c89e7c6d73",
+      "file_dhash": "c6a6c6c5c6cececa",
+      "archetype_id": "kadin_guzelai_dg_6cf8a3c8_guzelai_leyla_001"
     }
   ]
 }
