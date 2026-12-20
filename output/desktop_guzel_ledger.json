@@ -7,7 +7,8 @@
     "b9026373f94cebb6",
     "4804e60f7391dfd2",
     "e2a8a006ea7d742a",
-    "6cf8a3c89e7c6d73"
+    "6cf8a3c89e7c6d73",
+    "f8e088c259299ca8"
   ],
   "consumed_dhashes": [
     "ffb434b4b4b8e465",
@@ -16,7 +17,8 @@
     "70e3a89c88e4b989",
     "ea49cdceb737e666",
     "11582c437535a525",
-    "c6a6c6c5c6cececa"
+    "c6a6c6c5c6cececa",
+    "a8b89884aaaca426"
   ],
   "consumed_files": [
     "Adidas Originals Sneakers.jpg",
@@ -25,7 +27,8 @@
     "d (1).jpg",
     "d (2).jpg",
     "d (3).jpg",
-    "d (4).jpg"
+    "d (4).jpg",
+    "d (5).jpg"
   ],
   "published_dates": [
     "2026-12-02",
@@ -35,7 +38,8 @@
     "2026-12-16",
     "2026-12-17",
     "2026-12-18",
-    "2026-12-19"
+    "2026-12-19",
+    "2026-12-20"
   ],
   "history": [
     {
@@ -100,6 +104,14 @@
       "file_hash": "6cf8a3c89e7c6d73",
       "file_dhash": "c6a6c6c5c6cececa",
       "archetype_id": "kadin_guzelai_dg_6cf8a3c8_guzelai_leyla_001"
+    },
+    {
+      "date": "2026-12-20",
+      "timestamp": "2026-12-20T09:08:54.785726+03:00",
+      "file_name": "d (5).jpg",
+      "file_hash": "f8e088c259299ca8",
+      "file_dhash": "a8b89884aaaca426",
+      "archetype_id": "kadin_guzelai_dg_f8e088c2_valentina_cruz"
     }
   ]
 }
