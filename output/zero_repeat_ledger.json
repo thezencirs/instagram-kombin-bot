@@ -202,7 +202,8 @@
     "kadin_guzelai_dg_e2a8a006_chloe_bennett",
     "kadin_guzelai_dg_6cf8a3c8_guzelai_leyla_001",
     "kadin_guzelai_dg_f8e088c2_valentina_cruz",
-    "kadin_guzelai_dg_8255ca86_aura_kaya"
+    "kadin_guzelai_dg_8255ca86_aura_kaya",
+    "kadin_guzelai_dg_27477454_elena_rostova"
   ],
   "retired_model_frames": [
     "assets/kadin_gala01_step1.jpg",
@@ -406,7 +407,8 @@
     "assets/kadin_guzelai_dg_e2a8a006_step1.jpg",
     "assets/kadin_guzelai_dg_6cf8a3c8_step1.jpg",
     "assets/kadin_guzelai_dg_f8e088c2_step1.jpg",
-    "assets/kadin_guzelai_dg_8255ca86_step1.jpg"
+    "assets/kadin_guzelai_dg_8255ca86_step1.jpg",
+    "assets/kadin_guzelai_dg_27477454_step1.jpg"
   ],
   "telegram_dispatched_ids": [
     "halloween_party_couple_vampiric_noir",
@@ -615,8 +617,9 @@
     "kadin_guzelai_dg_e2a8a006_chloe_bennett",
     "kadin_guzelai_dg_6cf8a3c8_guzelai_leyla_001",
     "kadin_guzelai_dg_f8e088c2_valentina_cruz",
-    "kadin_guzelai_dg_8255ca86_aura_kaya"
+    "kadin_guzelai_dg_8255ca86_aura_kaya",
+    "kadin_guzelai_dg_27477454_elena_rostova"
   ],
-  "last_telegram_dispatch_ts": 1797833403.897077,
-  "updated_at": "2026-12-21T06:10:03.897077Z"
+  "last_telegram_dispatch_ts": 1797967833.847238,
+  "updated_at": "2026-12-22T19:30:33.848237Z"
 }
